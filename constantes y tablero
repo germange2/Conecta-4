@@ -1,0 +1,45 @@
+#include <iostream>
+#include <vector>
+#include <limits>
+
+using namespace std;
+
+const int FILAS = 6;
+const int COLUMNAS = 7;
+const char VACIO = ' ';
+const char FICHA_J1 = 'X';
+const char FICHA_J2 = 'O';
+
+class Conecta4 {
+private:
+    vector<vector<char>> tablero;
+    int jugadorActual;
+    
+public:
+    Conecta4() {
+        inicializarTablero();
+        jugadorActual = 1;
+    }
+    
+    void inicializarTablero() {
+        tablero = vector<vector<char>>(FILAS, vector<char>(COLUMNAS, VACIO));
+    }
+    
+    void mostrarTablero() {
+        cout << "\n";
+        // Mostrar números de columna
+        for (int i = 1; i <= COLUMNAS; i++) {
+            cout << " " << i << " ";
+        }
+        cout << "\n";
+        
+        // Mostrar tablero
+        for (int i = 0; i < FILAS; i++) {
+            for (int j = 0; j < COLUMNAS; j++) {
+                cout << "[" << tablero[i][j] << "]";
+            }
+            cout << "\n";
+        }
+        cout << "\n";
+    }
+   

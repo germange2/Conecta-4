@@ -43,3 +43,188 @@ public:
         cout << "\n";
     }
    
+    bool columnaLlena(int col) {
+        return tablero[0][col] != VACIO;
+    }
+    
+    int colocarFicha(int col) {
+        // Buscar la fila más baja disponible en la columna
+        for (int i = FILAS - 1; i >= 0; i--) {
+            if (tablero[i][col] == VACIO) {
+                tablero[i][col] = (jugadorActual == 1) ? FICHA_J1 : FICHA_J2;
+                return i;
+            }
+        }
+        return -1; // Columna llena
+    }
+    
+    bool verificarHorizontal(int fila, int col, char ficha) {
+        int contador = 0;
+        // Verificar hacia la derecha
+        for (int j = col; j < COLUMNAS && tablero[fila][j] == ficha; j++) {
+            contador++;
+        }
+        // Verificar hacia la izquierda
+        for (int j = col - 1; j >= 0 && tablero[fila][j] == ficha; j--) {
+            contador++;
+        }
+        return contador >= 4;
+    }
+    
+    bool verificarVertical(int fila, int col, char ficha) {
+        int contador = 0;
+        // Verificar hacia abajo
+        for (int i = fila; i < FILAS && tablero[i][col] == ficha; i++) {
+            contador++;
+        }
+        // Verificar hacia arriba
+        for (int i = fila - 1; i >= 0 && tablero[i][col] == ficha; i--) {
+            contador++;
+        }
+        return contador >= 4;
+    }
+    
+    bool verificarDiagonalAscendente(int fila, int col, char ficha) {
+        int contador = 0;
+        // Verificar hacia arriba-derecha
+        for (int i = fila, j = col; i >= 0 && j < COLUMNAS && tablero[i][j] == ficha; i--, j++) {
+            contador++;
+        }
+        // Verificar hacia abajo-izquierda
+        for (int i = fila + 1, j = col - 1; i < FILAS && j >= 0 && tablero[i][j] == ficha; i++, j--) {
+            contador++;
+        }
+        return contador >= 4;
+    }
+    
+    bool verificarDiagonalDescendente(int fila, int col, char ficha) {
+        int contador = 0;
+        // Verificar hacia abajo-derecha
+        for (int i = fila, j = col; i < FILAS && j < COLUMNAS && tablero[i][j] == ficha; i++, j++) {
+            contador++;
+        }
+        // Verificar hacia arriba-izquierda
+        for (int i = fila - 1, j = col - 1; i >= 0 && j >= 0 && tablero[i][j] == ficha; i--, j--) {
+            contador++;
+        }
+        return contador >= 4;
+    }
+    
+    bool verificarVictoria(int fila, int col) {
+        char ficha = tablero[fila][col];
+        return verificarHorizontal(fila, col, ficha) ||
+               verificarVertical(fila, col, ficha) ||
+               verificarDiagonalAscendente(fila, col, ficha) ||
+               verificarDiagonalDescendente(fila, col, ficha);
+    }
+    
+    bool tableroLleno() {
+        for (int j = 0; j < COLUMNAS; j++) {
+            if (!columnaLlena(j)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    
+    int obtenerColumnaValida() {
+        int col;
+        while (true) {
+            cout << "Jugador " << jugadorActual << " (" 
+                 << (jugadorActual == 1 ? FICHA_J1 : FICHA_J2) 
+                 << "), ingrese columna (1-7): ";
+            
+            if (!(cin >> col)) {
+                cout << "Entrada inválida. Ingrese un número.\n";
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                continue;
+            }
+            
+            // Convertir de 1-7 a índice 0-6
+            col--;
+            
+            if (col < 0 || col >= COLUMNAS) {
+                cout << "Columna fuera de rango. Ingrese un número entre 1 y 7.\n";
+                continue;
+            }
+            
+            if (columnaLlena(col)) {
+                cout << "La columna está llena. Elija otra columna.\n";
+                continue;
+            }
+            
+            return col;
+        }
+    }
+    
+    void cambiarTurno() {
+        jugadorActual = (jugadorActual == 1) ? 2 : 1;
+    }
+    
+    void jugar() {
+        cout << "\n========================================\n";
+        cout << "    ESTAS LISTO PARA CONECTA 4\n";
+        cout << "========================================\n";
+        cout << "Jugador 1: " << FICHA_J1 << "\n";
+        cout << "Jugador 2: " << FICHA_J2 << "\n";
+        cout << "Objetivo: Conectar 4 fichas consecutivas para poder ganar\n";
+        cout << "========================================\n";
+        
+        while (true) {
+            mostrarTablero();
+            
+            int col = obtenerColumnaValida();
+            int fila = colocarFicha(col);
+            
+            if (verificarVictoria(fila, col)) {
+                mostrarTablero();
+                cout << "****************************************\n";
+                cout << "   ¡JUGADOR " << jugadorActual << " (" 
+                     << (jugadorActual == 1 ? FICHA_J1 : FICHA_J2) 
+                     << ") HA GANADO!\n";
+                cout << "****************************************\n";
+                break;
+            }
+            
+            if (tableroLleno()) {
+                mostrarTablero();
+                cout << "****************************************\n";
+                cout << "        ¡EMPATE!\n";
+                cout << "   El tablero está lleno\n";
+                cout << "****************************************\n";
+                break;
+            }
+            
+            cambiarTurno();
+        }
+    }
+    
+    void reiniciar() {
+        inicializarTablero();
+        jugadorActual = 1;
+    }
+};
+
+int main() {
+    char jugarOtraVez;
+    
+    do {
+        Conecta4 juego;
+        juego.jugar();
+        
+        cout << "\n¿Desean jugar otra partida? (s/n): ";
+        cin >> jugarOtraVez;
+        
+        while (jugarOtraVez != 's' && jugarOtraVez != 'S' && 
+               jugarOtraVez != 'n' && jugarOtraVez != 'N') {
+            cout << "Opción inválida. Ingrese 's' para sí o 'n' para no: ";
+            cin >> jugarOtraVez;
+        }
+        
+    } while (jugarOtraVez == 's' || jugarOtraVez == 'S');
+    
+    cout << "\n¡Gracias por jugar a Conecta 4!\n\n";
+    
+    return 0;
+}
